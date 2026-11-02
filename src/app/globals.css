@@ -1,0 +1,202 @@
+@import "tailwindcss";
+
+@theme {
+  /* Pilah Design System Colors */
+  --color-oat: #F7F5F0;
+  --color-sage: #7D9B76;
+  --color-sage-dark: #6A8564;
+  --color-sage-light: #A8C4A2;
+  --color-ink: #2C3329;
+  --color-ink-light: #4A5446;
+  --color-terracotta: #D99B78;
+  --color-terracotta-dark: #C48A6A;
+  --color-terracotta-light: #E8B89A;
+  --color-pebble: #E4E3DD;
+  --color-pebble-dark: #C5C4BE;
+  --color-success: #7D9B76;
+  --color-warning: #D99B78;
+  --color-danger: #C47A6A;
+
+  /* Font Family */
+  --font-sans: "Plus Jakarta Sans", "Quicksand", system-ui, sans-serif;
+
+  /* Border Radius */
+  --radius-bento: 16px;
+  --radius-bento-lg: 24px;
+  --radius-bento-sm: 12px;
+}
+
+/* Base Styles */
+@layer base {
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--color-oat);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    min-height: 100dvh;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-oat);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-pebble);
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-pebble-dark);
+  }
+}
+
+/* Safe area for mobile devices */
+@layer utilities {
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .safe-top {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+}
+
+/* Animations */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+.animate-pulse-soft {
+  animation: pulse-soft 3s ease-in-out infinite;
+}
+
+/* Mascot: transform/opacity only. SVG child origins default to the user-space
+   origin, and mascot-data.ts places each animated group's origin at its pivot
+   (shoulder, elbow, eye top), so no transform-origin is needed. */
+.mascot {
+  display: inline-block;
+  line-height: 0;
+  contain: layout paint;
+}
+.mascot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes m-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+@keyframes m-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes m-blink {
+  0%, 90%, 100% { transform: scale(1, 0); }
+  94% { transform: scale(1, 1); }
+}
+@keyframes m-wave {
+  0%, 55%, 100% { transform: rotate(0deg); }
+  10% { transform: rotate(-16deg); }
+  20% { transform: rotate(14deg); }
+  30% { transform: rotate(-16deg); }
+  40% { transform: rotate(14deg); }
+  48% { transform: rotate(-6deg); }
+}
+@keyframes m-nod {
+  0%, 70%, 100% { transform: rotate(0deg); }
+  80% { transform: rotate(-9deg); }
+  90% { transform: rotate(4deg); }
+}
+@keyframes m-cheer-l {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-6deg); }
+}
+@keyframes m-cheer-r {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(6deg); }
+}
+@keyframes m-spark {
+  0%, 100% { opacity: 0; transform: translateY(4px) scale(0.6); }
+  50% { opacity: 1; transform: translateY(-6px) scale(1); }
+}
+
+/* Idle sway + glance. They sit on outer groups; the cursor tracker writes an inline
+   transform on the inner .m-head / .m-pupil, smoothed by this transition. */
+.m-idle,
+.m-head {
+  transform-origin: 0 56px;
+}
+.m-head,
+.m-pupil {
+  transition: transform 160ms ease-out;
+}
+@keyframes m-sway {
+  0%, 100% { transform: rotate(-1.2deg); }
+  50% { transform: rotate(1.2deg); }
+}
+@keyframes m-glance {
+  0%, 35%, 100% { transform: translate(0, 0); }
+  40%, 50% { transform: translate(-2.5px, 0); }
+  55%, 70% { transform: translate(0, 0); }
+  75%, 85% { transform: translate(2.5px, -1px); }
+}
+.mascot-live .m-idle { animation: m-sway 6s ease-in-out infinite; }
+.mascot-live .m-glance { animation: m-glance 9s ease-in-out infinite; }
+/* while the mouse is moving, the cursor drives the head and eyes instead */
+.mascot-live.is-tracking .m-idle,
+.mascot-live.is-tracking .m-glance { animation: none; }
+
+.mascot-live { animation: m-bob 4s ease-in-out infinite; }
+.mascot-live.mascot-cheer { animation: m-bounce 0.9s ease-in-out infinite; }
+.mascot-live .m-blink { animation: m-blink 5s linear infinite; }
+.mascot-live .m-wave { animation: m-wave 6s ease-in-out infinite; }
+.mascot-live .m-nod { animation: m-nod 4s ease-in-out infinite; }
+.mascot-live .m-cheer-l { animation: m-cheer-l 0.9s ease-in-out infinite; }
+.mascot-live .m-cheer-r { animation: m-cheer-r 0.9s ease-in-out infinite; }
+.mascot-live .m-spark { animation: m-spark 3.2s ease-in-out infinite both; }
+.mascot-live .m-spark-2 { animation-delay: 1.4s; }
+
+/* Waving-hand icon: the hand swings around the wrist (nested-translate pivot, transform only). */
+@keyframes pilah-wave {
+  0%, 55%, 100% { transform: rotate(0deg); }
+  10% { transform: rotate(16deg); }
+  20% { transform: rotate(-10deg); }
+  30% { transform: rotate(16deg); }
+  40% { transform: rotate(-10deg); }
+  48% { transform: rotate(6deg); }
+}
+.pilah-wave {
+  animation: pilah-wave 5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pilah-wave {
+    animation: none;
+  }
+  .mascot-live,
+  .mascot-live * {
+    animation: none !important;
+  }
+}
