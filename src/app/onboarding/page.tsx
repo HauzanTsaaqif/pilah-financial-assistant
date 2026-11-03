@@ -4,59 +4,41 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { ArrowRightIcon, LeafIcon } from "@/components/icons/UiIcons";
-import { doc, setDoc, Timestamp } from "firebase/firestore";
-import { db } from "@/lib/firebase/client";
+import { setDoc, serverTimestamp, Timestamp } from "firebase/firestore";
+import { userRef } from "@/lib/firestore/paths";
 import { useAuthStore } from "@/lib/store/auth-store";
-import { formatCurrency } from "@/lib/utils";
+import { calcBudgetAllocation, formatCurrency } from "@/lib/utils";
+import { DEFAULT_RATIOS, isValidRatios, type Ratios } from "@/lib/budget";
 import CurrencyInput from "@/components/ui/CurrencyInput";
+import RatioSliders from "@/components/ui/RatioSliders";
 
 export default function OnboardingPage() {
   const router = useRouter();
-  const { user, isLoading, setProfile } = useAuthStore();
+  const { user, isLoading, isOnboarded, setProfile } = useAuthStore();
   const [step, setStep] = useState(1);
   const [income, setIncome] = useState("");
-  const [needsRatio, setNeedsRatio] = useState(50);
-  const [wantsRatio, setWantsRatio] = useState(30);
-  const [savingsRatio, setSavingsRatio] = useState(20);
+  const [ratios, setRatios] = useState<Ratios>(DEFAULT_RATIOS);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
     if (!isLoading && !user) {
       router.push("/login");
+    } else if (!isLoading && isOnboarded) {
+      // Already set up: this page would overwrite the saved profile (and the streak).
+      router.replace("/dashboard");
     }
-  }, [user, isLoading, router]);
+  }, [user, isLoading, isOnboarded, router]);
 
-  const handleRatioChange = (type: "needs" | "wants" | "savings", value: number) => {
-    if (type === "needs") {
-      const remaining = 100 - value;
-      setNeedsRatio(value);
-      setWantsRatio(Math.round(remaining * 0.6));
-      setSavingsRatio(Math.round(remaining * 0.4));
-    } else if (type === "wants") {
-      const remaining = 100 - needsRatio;
-      setWantsRatio(value);
-      setSavingsRatio(100 - needsRatio - value);
-    } else {
-      const remaining = 100 - needsRatio - wantsRatio;
-      setSavingsRatio(value);
-      setWantsRatio(100 - needsRatio - value);
-    }
-  };
+  const numIncome = parseInt(income || "0", 10) || 0;
+  const budget = calcBudgetAllocation(numIncome, ratios);
 
   const handleSubmit = async () => {
-    if (!user || !income) {
+    if (!user || !numIncome) {
       setError("Masukkan pemasukan bulanan");
       return;
     }
-
-    const numIncome = parseInt(income.replace(/\./g, ""), 10);
-    if (isNaN(numIncome) || numIncome <= 0) {
-      setError("Nominal tidak valid");
-      return;
-    }
-
-    if (needsRatio + wantsRatio + savingsRatio !== 100) {
+    if (!isValidRatios(ratios)) {
       setError("Total rasio harus 100%");
       return;
     }
@@ -65,25 +47,20 @@ export default function OnboardingPage() {
     setError("");
 
     try {
-      const userData = {
+      const data = {
         email: user.email || "",
         name: user.displayName || "Pengguna",
         baseIncome: numIncome,
-        ratios: {
-          needs: needsRatio,
-          wants: wantsRatio,
-          savings: savingsRatio,
-        },
-        gamification: {
-          currentStreak: 0,
-          lastEntryDate: null,
-          zenScore: 100,
-        },
-        createdAt: Timestamp.now(),
+        ratios,
+        gamification: { currentStreak: 0, longestStreak: 0, lastEntryDay: null },
       };
 
-      await setDoc(doc(db!, "users", user.uid), userData);
-      setProfile(userData as any);
+      await setDoc(userRef(user.uid), {
+        ...data,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+      setProfile({ uid: user.uid, ...data, createdAt: Timestamp.now() });
       router.push("/dashboard");
     } catch {
       setError("Gagal menyimpan data. Coba lagi.");
@@ -91,11 +68,6 @@ export default function OnboardingPage() {
       setIsSubmitting(false);
     }
   };
-
-  const numIncome = parseInt(income.replace(/\./g, ""), 10) || 0;
-  const budgetNeeds = Math.round(numIncome * (needsRatio / 100));
-  const budgetWants = Math.round(numIncome * (wantsRatio / 100));
-  const budgetSavings = Math.round(numIncome * (savingsRatio / 100));
 
   return (
     <div className="min-h-screen bg-oat flex items-center justify-center px-4 py-8">
@@ -159,16 +131,16 @@ export default function OnboardingPage() {
                 <p className="text-xs text-ink-light mb-2">Pembagian otomatis 50/30/20:</p>
                 <div className="space-y-1.5">
                   <div className="flex justify-between text-sm">
-                    <span className="text-sage">Kebutuhan (50%)</span>
-                    <span className="font-medium">{formatCurrency(budgetNeeds)}</span>
+                    <span className="text-sage">Kebutuhan ({ratios.needs}%)</span>
+                    <span className="font-medium">{formatCurrency(budget.needs)}</span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-terracotta">Keinginan (30%)</span>
-                    <span className="font-medium">{formatCurrency(budgetWants)}</span>
+                    <span className="text-terracotta">Keinginan ({ratios.wants}%)</span>
+                    <span className="font-medium">{formatCurrency(budget.wants)}</span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-sage">Tabungan (20%)</span>
-                    <span className="font-medium">{formatCurrency(budgetSavings)}</span>
+                    <span className="text-sage">Tabungan ({ratios.savings}%)</span>
+                    <span className="font-medium">{formatCurrency(budget.savings)}</span>
                   </div>
                 </div>
               </div>
@@ -201,58 +173,7 @@ export default function OnboardingPage() {
               Geser slider untuk menyesuaikan porsi sesuai kebutuhanmu
             </p>
 
-            <div className="space-y-6">
-              {/* Needs */}
-              <div>
-                <div className="flex justify-between text-sm mb-2">
-                  <span className="font-medium text-sage">Kebutuhan</span>
-                  <span className="font-semibold">{needsRatio}%</span>
-                </div>
-                <input
-                  type="range"
-                  min={10}
-                  max={80}
-                  value={needsRatio}
-                  onChange={(e) => handleRatioChange("needs", parseInt(e.target.value))}
-                  className="w-full h-2 bg-pebble rounded-full appearance-none cursor-pointer accent-sage"
-                />
-                <p className="text-xs text-ink-light mt-1">{formatCurrency(budgetNeeds)}</p>
-              </div>
-
-              {/* Wants */}
-              <div>
-                <div className="flex justify-between text-sm mb-2">
-                  <span className="font-medium text-terracotta">Keinginan</span>
-                  <span className="font-semibold">{wantsRatio}%</span>
-                </div>
-                <input
-                  type="range"
-                  min={0}
-                  max={70}
-                  value={wantsRatio}
-                  onChange={(e) => handleRatioChange("wants", parseInt(e.target.value))}
-                  className="w-full h-2 bg-pebble rounded-full appearance-none cursor-pointer accent-terracotta"
-                />
-                <p className="text-xs text-ink-light mt-1">{formatCurrency(budgetWants)}</p>
-              </div>
-
-              {/* Savings */}
-              <div>
-                <div className="flex justify-between text-sm mb-2">
-                  <span className="font-medium text-sage">Tabungan</span>
-                  <span className="font-semibold">{savingsRatio}%</span>
-                </div>
-                <input
-                  type="range"
-                  min={0}
-                  max={70}
-                  value={savingsRatio}
-                  onChange={(e) => handleRatioChange("savings", parseInt(e.target.value))}
-                  className="w-full h-2 bg-pebble rounded-full appearance-none cursor-pointer accent-sage"
-                />
-                <p className="text-xs text-ink-light mt-1">{formatCurrency(budgetSavings)}</p>
-              </div>
-            </div>
+            <RatioSliders ratios={ratios} income={numIncome} onChange={setRatios} />
 
             {error && <p className="text-xs text-danger mt-4">{error}</p>}
 

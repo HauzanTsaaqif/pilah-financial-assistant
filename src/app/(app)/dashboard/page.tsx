@@ -13,6 +13,8 @@ import Mascot from "@/components/mascot/Mascot";
 import { WaveIcon } from "@/components/icons/PilahIcons";
 import type { MascotPose } from "@/components/mascot/mascot-data";
 import { useUIStore } from "@/lib/store/ui-store";
+import { dayKey } from "@/lib/dates";
+import { effectiveStreak } from "@/lib/gamification";
 import { calcBudgetAllocation, calcZenScore, getStreakMessage, getCurrentMonthRange } from "@/lib/utils";
 
 export default function DashboardPage() {
@@ -66,7 +68,8 @@ export default function DashboardPage() {
     });
   }, [transactions]);
 
-  const streak = profile?.gamification?.currentStreak || 0;
+  // A streak that missed a whole day reads 0 right away, before anything is written.
+  const streak = effectiveStreak(profile?.gamification, dayKey());
   const streakMessage = getStreakMessage(streak);
 
   return (

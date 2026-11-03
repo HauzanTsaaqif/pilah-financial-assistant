@@ -15,6 +15,8 @@ interface CurrencyInputProps {
   placeholder?: string;
   /** Extra classes for size/weight (padding-x and the "Rp" prefix are built in). */
   className?: string;
+  /** "xl" is the big, centered amount used by the quick-add flow. */
+  variant?: "md" | "xl";
   autoFocus?: boolean;
   "aria-label"?: string;
 }
@@ -25,6 +27,7 @@ export default function CurrencyInput({
   onChange,
   placeholder,
   className = "",
+  variant = "md",
   autoFocus,
   "aria-label": ariaLabel,
 }: CurrencyInputProps) {
@@ -59,7 +62,11 @@ export default function CurrencyInput({
 
   return (
     <div className="relative">
-      <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm text-ink-light pointer-events-none">
+      <span
+        className={`absolute top-1/2 -translate-y-1/2 text-ink-light pointer-events-none ${
+          variant === "xl" ? "left-5 text-lg font-semibold" : "left-4 text-sm"
+        }`}
+      >
         Rp
       </span>
       <input
@@ -88,7 +95,11 @@ export default function CurrencyInput({
           }
           onChange(digits);
         }}
-        className={`w-full pl-10 pr-4 bg-white border border-pebble rounded-bento-sm text-ink placeholder:text-ink-light/50 focus:outline-none focus:border-sage transition-colors ${className}`}
+        className={`w-full bg-white border border-pebble text-ink placeholder:text-ink-light/50 focus:outline-none focus:border-sage transition-colors ${
+          variant === "xl"
+            ? "pl-14 pr-5 rounded-bento text-right tabular-nums"
+            : "pl-10 pr-4 rounded-bento-sm"
+        } ${className}`}
       />
     </div>
   );

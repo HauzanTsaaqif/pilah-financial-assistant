@@ -1,13 +1,71 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Only authenticated users can access their own documents
-    match /users/{userId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
 
-      // Same rules apply to all sub-collections (transactions, monthly_summaries, etc.)
-      match /{document=**} {
-        allow read, write: if request.auth != null && request.auth.uid == userId;
+    // Everything lives under users/{uid}/... and only that uid can touch it. Every other path
+    // is denied by default, so one user's data can never be read, written or mixed with another's.
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function isMoney(v) {
+      return v is number && v >= 0 && v < 1000000000000;
+    }
+
+    function validRatios(r) {
+      return r is map
+        && r.needs is number && r.wants is number && r.savings is number
+        && r.needs >= 0 && r.wants >= 0 && r.savings >= 0
+        && r.needs + r.wants + r.savings == 100;
+    }
+
+    // users/{uid}: income, the 50/30/20 split and the streak
+    function validProfile(d) {
+      return d.baseIncome is number && d.baseIncome > 0 && d.baseIncome < 1000000000000
+        && validRatios(d.ratios)
+        && d.gamification is map
+        && d.gamification.currentStreak is int && d.gamification.currentStreak >= 0
+        && d.name is string && d.name.size() <= 200
+        && d.email is string && d.email.size() <= 320;
+    }
+
+    // users/{uid}/transactions/{id}: whole rupiah, income has no category, fixed field set
+    function validTransaction(d) {
+      return d.keys().hasOnly(['type', 'category', 'amount', 'description', 'date', 'createdAt'])
+        && d.type in ['expense', 'income']
+        && (d.type == 'income' ? d.category == null : d.category in ['needs', 'wants', 'savings'])
+        && d.amount is int && d.amount > 0 && d.amount < 1000000000000
+        && d.description is string && d.description.size() <= 200
+        && d.date is timestamp && d.createdAt is timestamp;
+    }
+
+    // users/{uid}/monthly_summaries/{yyyy-MM}: one document per month, the id is the month
+    function validSummary(d, month) {
+      return d.month == month
+        && isMoney(d.totalIncome) && isMoney(d.totalNeeds) && isMoney(d.totalWants) && isMoney(d.totalSavings)
+        && d.txCount is int && d.txCount >= 0
+        && isMoney(d.baseIncome) && validRatios(d.ratios)
+        && (!('aiInsight' in d) || d.aiInsight == null || d.aiInsight is map);
+    }
+
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId) && validProfile(request.resource.data);
+      allow delete: if false;
+
+      match /transactions/{txId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && validTransaction(request.resource.data);
+        allow update: if false;
+        allow delete: if isOwner(userId);
+      }
+
+      match /monthly_summaries/{monthId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && monthId.matches('^[0-9]{4}-(0[1-9]|1[0-2])$')
+          && validSummary(request.resource.data, monthId);
+        allow delete: if false;
       }
     }
   }

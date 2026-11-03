@@ -3,8 +3,10 @@
 import { initializeApp, getApps, FirebaseApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider, Auth } from "firebase/auth";
 import {
+  initializeFirestore,
   getFirestore,
-  enableIndexedDbPersistence,
+  persistentLocalCache,
+  persistentMultipleTabManager,
   Firestore,
 } from "firebase/firestore";
 
@@ -21,26 +23,27 @@ let app: FirebaseApp | undefined;
 let auth: Auth | undefined;
 let db: Firestore | undefined;
 
+function createFirestore(firebaseApp: FirebaseApp): Firestore {
+  try {
+    // Offline-first: reads come from IndexedDB, writes queue there and flush by themselves
+    // when the connection returns. The multi-tab manager lets several tabs share that cache.
+    return initializeFirestore(firebaseApp, {
+      localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+      ignoreUndefinedProperties: true,
+    });
+  } catch {
+    // Already initialized (hot reload) or the browser has no IndexedDB: use whatever exists.
+    return getFirestore(firebaseApp);
+  }
+}
+
 const initializeFirebaseClient = () => {
   if (typeof window === "undefined") return;
 
   try {
     app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
     auth = getAuth(app);
-    db = getFirestore(app);
-
-    // Enable offline persistence for PWA
-    enableIndexedDbPersistence(db).catch((err) => {
-      if (err.code === "failed-precondition") {
-        console.warn(
-          "Firebase persistence: Multiple tabs open, persistence enabled in one tab only."
-        );
-      } else if (err.code === "unimplemented") {
-        console.warn(
-          "Firebase persistence: Browser doesn't support persistence."
-        );
-      }
-    });
+    db = createFirestore(app);
   } catch (error) {
     console.error("Firebase initialization error:", error);
   }

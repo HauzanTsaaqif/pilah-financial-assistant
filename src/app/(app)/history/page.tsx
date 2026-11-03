@@ -6,12 +6,14 @@ import { CalendarIcon, DownloadIcon } from "@/components/icons/UiIcons";
 import { useTransactionStore } from "@/lib/store/transaction-store";
 import { useAuthStore } from "@/lib/store/auth-store";
 import TransactionItem from "@/components/ui/TransactionItem";
+import MonthlyRecap from "@/components/recap/MonthlyRecap";
 import { formatDate, getCurrentMonthRange } from "@/lib/utils";
 
 export default function HistoryPage() {
   const { transactions } = useTransactionStore();
   const { monthName } = getCurrentMonthRange();
   const { user } = useAuthStore();
+  const [tab, setTab] = useState<"list" | "recap">("list");
   const [filter, setFilter] = useState<"all" | "expense" | "income">("all");
   const [isExporting, setIsExporting] = useState(false);
   const [exportError, setExportError] = useState("");
@@ -85,6 +87,36 @@ export default function HistoryPage() {
       </motion.div>
       {exportError && <p className="text-xs text-danger">{exportError}</p>}
 
+      {/* Tabs */}
+      <div className="relative flex rounded-full bg-pebble/60 p-1">
+        {([
+          ["list", "Transaksi"],
+          ["recap", "Rekap bulanan"],
+        ] as const).map(([id, label]) => (
+          <button
+            key={id}
+            onClick={() => setTab(id)}
+            aria-pressed={tab === id}
+            className={`relative z-10 flex-1 rounded-full py-1.5 text-sm font-semibold transition-colors ${
+              tab === id ? "text-ink" : "text-ink-light"
+            }`}
+          >
+            {tab === id && (
+              <motion.span
+                layoutId="history-tab"
+                transition={{ type: "spring", duration: 0.28, bounce: 0 }}
+                className="absolute inset-0 -z-10 rounded-full bg-white shadow-sm"
+              />
+            )}
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === "recap" ? (
+        <MonthlyRecap />
+      ) : (
+        <>
       {/* Summary */}
       <div className="grid grid-cols-2 gap-3">
         <div className="bg-white/80 rounded-bento p-4 border border-pebble/50">
@@ -133,6 +165,8 @@ export default function HistoryPage() {
           </div>
         )}
       </div>
+        </>
+      )}
     </div>
   );
 }

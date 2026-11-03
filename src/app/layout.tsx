@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import AuthProvider from "@/components/layout/AuthProvider";
+import ServiceWorkerRegister from "@/components/layout/ServiceWorkerRegister";
 
 export const metadata: Metadata = {
   title: "Pilah - Atur Uang dengan Tenang",
@@ -62,6 +63,7 @@ export default function RootLayout({
       </head>
       <body className="antialiased">
         <AuthProvider>{children}</AuthProvider>
+        <ServiceWorkerRegister />
       </body>
     </html>
   );

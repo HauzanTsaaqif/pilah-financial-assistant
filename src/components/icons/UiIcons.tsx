@@ -98,6 +98,46 @@ export function PiggyBankIcon({ className }: IconProps) {
   return <Svg className={className}><path d="M9 8H14A5.8 5.8 0 0 1 19.8 13.8V14A5.8 5.8 0 0 1 14 19.8H9A5.8 5.8 0 0 1 3.2 14V13.8A5.8 5.8 0 0 1 9 8Z" fill="currentColor"/><path d="M8.6 8.8Q7.2 8.8 7.86 7.57L9.34 4.83Q10 3.6 10.66 4.83L12.14 7.57Q12.8 8.8 11.4 8.8Z" fill="currentColor"/><path d="M20.1 11.2H20.1A2.1 2.1 0 0 1 22.2 13.3V14.3A2.1 2.1 0 0 1 20.1 16.4H20.1A2.1 2.1 0 0 1 18 14.3V13.3A2.1 2.1 0 0 1 20.1 11.2Z" fill="currentColor"/><path d="M7.5 17.6H7.9A1.5 1.5 0 0 1 9.4 19.1V20.5A1.5 1.5 0 0 1 7.9 22H7.5A1.5 1.5 0 0 1 6 20.5V19.1A1.5 1.5 0 0 1 7.5 17.6Z" fill="currentColor"/><path d="M15.5 17.6H15.9A1.5 1.5 0 0 1 17.4 19.1V20.5A1.5 1.5 0 0 1 15.9 22H15.5A1.5 1.5 0 0 1 14 20.5V19.1A1.5 1.5 0 0 1 15.5 17.6Z" fill="currentColor"/><path d="M14 12.2a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0Z" fill="#FFFFFF"/><path d="M8.2 10.3H11.8A0.9 0.9 0 0 1 12.7 11.2V11.2A0.9 0.9 0 0 1 11.8 12.1H8.2A0.9 0.9 0 0 1 7.3 11.2V11.2A0.9 0.9 0 0 1 8.2 10.3Z" fill="#FFFFFF"/></Svg>;
 }
 
+export function CheckIcon({ className }: IconProps) {
+  return <Svg className={className}><path d="M5 12.6L10 17.4L19 7" fill="none" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round"/></Svg>;
+}
+
+export function CloudIcon({ className }: IconProps) {
+  return <Svg className={className}><path d="M3.6 14a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0Z" fill="currentColor"/><path d="M8.6 11a5.8 5.8 0 1 0 11.6 0a5.8 5.8 0 1 0 -11.6 0Z" fill="currentColor"/><path d="M6.8 13.6H17.2A3.2 3.2 0 0 1 20.4 16.8V16.8A3.2 3.2 0 0 1 17.2 20H6.8A3.2 3.2 0 0 1 3.6 16.8V16.8A3.2 3.2 0 0 1 6.8 13.6Z" fill="currentColor"/></Svg>;
+}
+
+export function CloudOffIcon({ className }: IconProps) {
+  return <Svg className={className}><path d="M3.6 14a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0Z" fill="currentColor"/><path d="M8.6 11a5.8 5.8 0 1 0 11.6 0a5.8 5.8 0 1 0 -11.6 0Z" fill="currentColor"/><path d="M6.8 13.6H17.2A3.2 3.2 0 0 1 20.4 16.8V16.8A3.2 3.2 0 0 1 17.2 20H6.8A3.2 3.2 0 0 1 3.6 16.8V16.8A3.2 3.2 0 0 1 6.8 13.6Z" fill="currentColor"/><path d="M4.6 3.8L19.4 20.2" fill="none" stroke="#D99B78" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/></Svg>;
+}
+
+export function CloudUpIcon({ className }: IconProps) {
+  return <Svg className={className}><path d="M3.6 14a4.8 4.8 0 1 0 9.6 0a4.8 4.8 0 1 0 -9.6 0Z" fill="currentColor"/><path d="M8.6 11a5.8 5.8 0 1 0 11.6 0a5.8 5.8 0 1 0 -11.6 0Z" fill="currentColor"/><path d="M6.8 13.6H17.2A3.2 3.2 0 0 1 20.4 16.8V16.8A3.2 3.2 0 0 1 17.2 20H6.8A3.2 3.2 0 0 1 3.6 16.8V16.8A3.2 3.2 0 0 1 6.8 13.6Z" fill="currentColor"/><path d="M12 18.4L12 11.2" fill="none" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/><path d="M9.38 11.69Q8.6 12.6 9.8 12.6L14.2 12.6Q15.4 12.6 14.62 11.69L12.78 9.51Q12 8.6 11.22 9.51Z" fill="#FFFFFF"/></Svg>;
+}
+
+export function ResetIcon({ className }: IconProps) {
+  return <Svg className={className}><path d="M5.4 12.2a6.8 6.8 0 1 0 2.2-5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/><path d="M3.03 4.98Q2.8 3.4 4.39 3.57L8.61 4.03Q10.2 4.2 9.05 5.31L4.95 9.29Q3.8 10.4 3.57 8.82Z" fill="currentColor"/></Svg>;
+}
+
+export function BowlIcon({ className }: IconProps) {
+  return <Svg className={className}><path d="M2.8 10.6H21.2a9.2 9.2 0 0 1-18.4 0Z" fill="currentColor"/><path d="M9 3.4L9 7" fill="none" stroke="#D99B78" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/><path d="M15 3.4L15 7" fill="none" stroke="#D99B78" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/></Svg>;
+}
+
+export function BoltIcon({ className }: IconProps) {
+  return <Svg className={className}><path d="M13.47 3.57Q13.8 1.8 12.69 3.22L5.71 12.18Q4.6 13.6 6.4 13.6L9.8 13.6Q11.6 13.6 11.93 11.83Z" fill="currentColor"/><path d="M10.53 20.43Q10.2 22.2 11.31 20.78L18.29 11.82Q19.4 10.4 17.6 10.4L14.2 10.4Q12.4 10.4 12.07 12.17Z" fill="currentColor"/></Svg>;
+}
+
+export function CookieIcon({ className }: IconProps) {
+  return <Svg className={className}><path d="M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z" fill="currentColor"/><path d="M6.7 9a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0Z" fill="#FFFFFF"/><path d="M13.8 8a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0Z" fill="#FFFFFF"/><path d="M10.2 14.6a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0Z" fill="#FFFFFF"/><path d="M15.3 15.6a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0Z" fill="#FFFFFF"/><path d="M6.4 15.8a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0Z" fill="#FFFFFF"/></Svg>;
+}
+
+export function BusIcon({ className }: IconProps) {
+  return <Svg className={className}><path d="M7.6 3H16.4A4 4 0 0 1 20.4 7V14.6A4 4 0 0 1 16.4 18.6H7.6A4 4 0 0 1 3.6 14.6V7A4 4 0 0 1 7.6 3Z" fill="currentColor"/><path d="M7.8 6H16.2A1.6 1.6 0 0 1 17.8 7.6V10.2A1.6 1.6 0 0 1 16.2 11.8H7.8A1.6 1.6 0 0 1 6.2 10.2V7.6A1.6 1.6 0 0 1 7.8 6Z" fill="#FFFFFF"/><path d="M6.6 15a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0Z" fill="#FFFFFF"/><path d="M15 15a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0Z" fill="#FFFFFF"/><path d="M5.7 20.2a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0Z" fill="currentColor"/><path d="M14.1 20.2a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0Z" fill="currentColor"/></Svg>;
+}
+
+export function MoreIcon({ className }: IconProps) {
+  return <Svg className={className}><path d="M2.5 12a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0Z" fill="currentColor"/><path d="M9.5 12a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0Z" fill="currentColor"/><path d="M16.5 12a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0Z" fill="currentColor"/></Svg>;
+}
+
 export function GiftIcon({ className }: IconProps) {
   return <Svg className={className}><path d="M7.4 11.4H16.6A3.2 3.2 0 0 1 19.8 14.6V18.2A3.2 3.2 0 0 1 16.6 21.4H7.4A3.2 3.2 0 0 1 4.2 18.2V14.6A3.2 3.2 0 0 1 7.4 11.4Z" fill="currentColor"/><path d="M5.1 7.4H18.9A2.5 2.5 0 0 1 21.4 9.9V9.9A2.5 2.5 0 0 1 18.9 12.4H5.1A2.5 2.5 0 0 1 2.6 9.9V9.9A2.5 2.5 0 0 1 5.1 7.4Z" fill="currentColor"/><path d="M10.7 7.4H13.3A0 0 0 0 1 13.3 7.4V21.4A0 0 0 0 1 13.3 21.4H10.7A0 0 0 0 1 10.7 21.4V7.4A0 0 0 0 1 10.7 7.4Z" fill="#FFFFFF"/><path d="M6.1 4.8a2.7 2.7 0 1 0 5.4 0a2.7 2.7 0 1 0 -5.4 0Z" fill="#D99B78"/><path d="M12.5 4.8a2.7 2.7 0 1 0 5.4 0a2.7 2.7 0 1 0 -5.4 0Z" fill="#D99B78"/></Svg>;
 }

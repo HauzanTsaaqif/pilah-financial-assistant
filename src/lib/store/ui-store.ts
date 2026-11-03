@@ -4,13 +4,16 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { MascotCharacter } from "@/components/mascot/mascot-data";
 
+export type AddMode = "quick" | "manual" | "text";
+
 interface UIState {
   isAddModalOpen: boolean;
-  addModalMode: "manual" | "quick" | null;
+  /** Which tab the add sheet opens on. null means the default, "quick". */
+  addModalMode: AddMode | null;
   isMobileMenuOpen: boolean;
   activeTab: string;
   mascot: MascotCharacter;
-  openAddModal: (mode?: "manual" | "quick") => void;
+  openAddModal: (mode?: AddMode) => void;
   closeAddModal: () => void;
   toggleMobileMenu: () => void;
   setActiveTab: (tab: string) => void;
